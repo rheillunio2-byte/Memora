@@ -5,6 +5,7 @@ import { ArrowRight, BarChart3, Bookmark, BookOpen, ChevronRight, FileText, Flam
 import type { LucideIcon } from "lucide-react";
 import type { AppData, Page } from "../types";
 import { initialsOf } from "../lib/format";
+import { currentStreak } from "../lib/progress";
 import { ease, popV } from "../lib/motion";
 import { Logo } from "./ui";
 
@@ -52,7 +53,7 @@ export function Sidebar({ page, go, open, onClose, data, dueCount, onCreate, onU
       </div>
       <div className="side-bottom">
         <div className="mini-card">
-          <div className="mini-row"><span style={{ display: "flex", alignItems: "center", gap: 8 }}><Flame size={15} color="var(--amber)" aria-hidden="true" /><b>{data.streak} day streak</b></span></div>
+          <div className="mini-row"><span style={{ display: "flex", alignItems: "center", gap: 8 }}><Flame size={15} color="var(--amber)" aria-hidden="true" /><b>{currentStreak(data)} day streak</b></span></div>
         </div>
         <div className="mini-card">
           <div className="mini-row"><span>Plan</span><span className="tag-pill">{data.plan.toUpperCase()}</span></div>

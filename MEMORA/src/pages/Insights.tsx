@@ -4,6 +4,7 @@ import { Clock3, FileText, Flame, Target, Trophy } from "lucide-react";
 import { AccuracyChart, MinutesChart } from "../components/charts";
 import { PageHead, ProgressBar, Stat } from "../components/ui";
 import { itemV, listV } from "../lib/motion";
+import { currentStreak } from "../lib/progress";
 import type { Ctx } from "./ctx";
 
 export default function Insights({ c }: { c: Ctx }) {
@@ -20,7 +21,7 @@ export default function Insights({ c }: { c: Ctx }) {
         <Stat icon={Trophy} label="Overall accuracy" value={accuracy} format={(n) => `${n}%`} note={`${correctQuestions} correct of ${totalQuestions}`} />
         <Stat icon={FileText} label="Examinations" value={data.attempts.length} note="Completed attempts" />
         <Stat icon={Clock3} label="Study minutes" value={data.studyMinutes} note="Recorded from study activity" />
-        <Stat icon={Flame} label="Study streak" value={data.streak} format={(n) => `${n} days`} note="Current consistency" />
+        <Stat icon={Flame} label="Study streak" value={currentStreak(data)} format={(n) => `${n} days`} note="Current consistency" />
       </motion.div>
       <motion.div variants={itemV} className="grid-2">
         <div className="panel"><div className="panel-head"><div><h3>Accuracy trend</h3><p className="panel-sub">Daily average based on completed exams</p></div><span className="tag">LAST 7 DAYS</span></div>

@@ -3,6 +3,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { Attempt, Page, StudyQuestion, StudySet } from "./types";
 import { initialData, loadData, saveData, uid } from "./lib/storage";
 import { extractFile } from "./services/extract";
+import { fingerprint } from "./lib/source";
+import { recordStudy } from "./lib/progress";
 import { askMemora, generateStudy } from "./services/generate";
 import { QUALITY, schedule } from "./lib/srs";
 import type { RecallLevel } from "./lib/srs";
@@ -102,6 +104,9 @@ export default function App() {
     setError("");
     const source = sourceText.trim() || topic.trim();
     if (source.length < 30) { setError("Add a document or write a topic prompt with at least 30 characters."); return; }
+    const fp = fingerprint(source);
+    const dup = data.sets.find((x) => fingerprint(x.sourceText) === fp);
+    if (dup) { setError(`This material matches your existing set "${dup.title}". Open it from the Library instead of creating a duplicate.`); return; }
     setPhase("generating");
     try {
       const generated = await generateStudy({ text: source, topic: topic || "General study topic", instruction, count, difficulty, output: "Complete reviewer, terms, flashcards and practice questions" });
@@ -131,7 +136,7 @@ export default function App() {
     updateSet(activeSet.id, { cards: activeSet.cards.map((c) => (c.id === card.id ? updated : c)) });
     setLastRating(level); setFlipped(false);
     setCardIndex((i) => (i + 1) % Math.max(1, activeSet.cards.length));
-    setData((d) => ({ ...d, studyMinutes: d.studyMinutes + 1 }));
+    setData((d) => recordStudy(d, 1));
     notify(`Next review in ${next.interval} day${next.interval === 1 ? "" : "s"}`, "info");
   }, [activeSet, cardIndex, updateSet, notify]);
   const moveCard = useCallback((d: number) => {
@@ -151,7 +156,7 @@ export default function App() {
       const t = topicScores[q.topic] || { correct: 0, total: 0 }; t.total++; if (ok) t.correct++; topicScores[q.topic] = t;
     });
     const attempt: Attempt = { id: uid(), setId: activeSet.id, title: activeSet.title, score, total: activeSet.questions.length, date: Date.now(), topicScores, duration: Math.round((Date.now() - examStart) / 60000), mistakes };
-    setData((d) => ({ ...d, attempts: [attempt, ...d.attempts], studyMinutes: d.studyMinutes + attempt.duration }));
+    setData((d) => ({ ...recordStudy(d, attempt.duration), attempts: [attempt, ...d.attempts] }));
     setExamSubmitted(true); notify("Examination submitted");
   }
   function addMistakeCard(q: StudyQuestion) {

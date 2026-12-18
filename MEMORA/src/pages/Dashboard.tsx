@@ -7,6 +7,7 @@ import { SetCard } from "../components/SetCard";
 import { EmptyState, Ring, Stat } from "../components/ui";
 import { formatMinutes, greetingFor, pluralize, shortDate } from "../lib/format";
 import { itemV, listV, tap } from "../lib/motion";
+import { currentStreak, minutesToday } from "../lib/progress";
 import type { Ctx } from "./ctx";
 
 type Step = { kicker: string; title: string; text: string; cta: string; icon: LucideIcon; run: () => void };
@@ -36,7 +37,7 @@ export default function Dashboard({ c }: { c: Ctx }) {
   const { data, dueCards, accuracy, totalQuestions, chartData, go, openCreate, selectSet, deleteSet } = c;
   const step = nextStep(c);
   const weak = weakestTopic(c);
-  const goalPct = Math.min(100, Math.round((data.studyMinutes / data.dailyGoal) * 100));
+  const goalPct = Math.min(100, Math.round((minutesToday(data) / data.dailyGoal) * 100));
   const firstName = data.name?.trim().split(/\s+/)[0];
   const upcoming = data.sets.map((s) => ({ s, due: s.cards.filter((x) => x.dueAt <= Date.now()).length })).filter((x) => x.due > 0);
   const nextDue = data.sets.flatMap((s) => s.cards).filter((x) => x.dueAt > Date.now()).sort((a, b) => a.dueAt - b.dueAt)[0];
@@ -49,7 +50,7 @@ export default function Dashboard({ c }: { c: Ctx }) {
   const recs = [
     weak && { text: <>Revisit <b>{weak.topic}</b>. Your accuracy there is {weak.pct}%.</> },
     dueCards.length > 0 && { text: <>You have <b>{pluralize(dueCards.length, "card")}</b> ready for review.</> },
-    data.studyMinutes < data.dailyGoal && data.sets.length > 0 && { text: <>You are <b>{data.dailyGoal - data.studyMinutes} min</b> away from your study goal.</> },
+    minutesToday(data) < data.dailyGoal && data.sets.length > 0 && { text: <>You are <b>{data.dailyGoal - minutesToday(data)} min</b> away from your study goal.</> },
   ].filter(Boolean) as { text: ReactNode }[];
 
   return (
@@ -73,7 +74,7 @@ export default function Dashboard({ c }: { c: Ctx }) {
         </div>
         <div className="featured-side">
           <Ring value={goalPct} label="Study goal progress" caption="of daily goal" />
-          <div style={{ fontSize: 12.5, color: "var(--muted)" }}>{data.studyMinutes} / {data.dailyGoal} min<br /><button className="link-btn" onClick={() => go("settings")}>Edit goal</button></div>
+          <div style={{ fontSize: 12.5, color: "var(--muted)" }}>{minutesToday(data)} / {data.dailyGoal} min<br /><button className="link-btn" onClick={() => go("settings")}>Edit goal</button></div>
         </div>
       </motion.section>
 
@@ -81,7 +82,7 @@ export default function Dashboard({ c }: { c: Ctx }) {
         <Stat icon={BookOpen} label="Study sets" value={data.sets.length} note="Your knowledge library" />
         <Stat icon={Target} label="Test accuracy" value={accuracy} format={(n) => `${n}%`} note={totalQuestions ? `${totalQuestions} questions answered` : "No tests taken yet"} />
         <Stat icon={Clock3} label="Study time" value={data.studyMinutes} format={formatMinutes} note="Time invested so far" />
-        <Stat icon={Flame} label="Current streak" value={data.streak} format={(n) => `${n} days`} note="Consistency builds mastery" />
+        <Stat icon={Flame} label="Current streak" value={currentStreak(data)} format={(n) => `${n} days`} note="Consistency builds mastery" />
       </motion.div>
 
       <motion.div variants={itemV} className="quick-grid">
