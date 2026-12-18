@@ -1,416 +1,152 @@
-<div align="center">
+<p align="center"><img src="assets/headers/memora-contributing.gif" alt="Memora contributing animated header" width="100%"></p>
 
-<img src="https://capsule-render.vercel.app/api?type=rect&height=130&color=0:0B0C10,50:6D63E8,100:8B7CF6&text=Contributing%20to%20MEMORA&fontColor=ECECF4&fontSize=32&fontAlignY=45&animation=fadeIn" width="100%" alt="Contributing to MEMORA" />
+<p align="center">Thank you for helping improve <b>MEMORA</b>, an AI-powered learning platform that turns study materials into reviewers, flashcards, and practice exams. Bug fixes, accessibility work, tests, documentation, and interface polish are all welcome.</p>
 
-</div>
+## Table of contents
 
-# 🤝 Contributing to MEMORA
-
-Thank you for your interest in contributing to **MEMORA**!
-
-MEMORA is an AI-powered learning platform that turns study materials into reviewers, flashcards, and practice exams, then supports memory with spaced repetition. Whether you are fixing a bug, polishing the interface, improving accessibility, or updating documentation, your help is welcome.
-
----
-
-# 📌 Table of Contents
-
-1. Getting Started
-2. Development Requirements
-3. Setting Up the Project
-4. Project Principles
-5. How the Code Is Organized
-6. Types of Contributions
-7. Contribution Guidelines
-8. Coding Standards
-9. UI, Motion, and Accessibility Guidelines
-10. Testing Your Changes
-11. Reporting Bugs
-12. Suggesting Features
-13. Submitting Changes
-14. Pull Request Checklist
-15. Security
-16. Code of Conduct
-17. License
+1. [Introduction and expectations](#1-introduction-and-expectations)
+2. [Prerequisites](#2-prerequisites)
+3. [Local development setup](#3-local-development-setup)
+4. [Repository structure](#4-repository-structure)
+5. [Branch naming](#5-branch-naming)
+6. [Commit messages](#6-commit-messages)
+7. [Coding standards](#7-coding-standards)
+8. [Testing requirements](#8-testing-requirements)
+9. [Pull request workflow](#9-pull-request-workflow)
+10. [Bug reports and feature suggestions](#10-bug-reports-and-feature-suggestions)
+11. [Security](#11-security)
+12. [Code of conduct](#12-code-of-conduct)
 
 ---
 
-# 1. Getting Started
+## 1. Introduction and expectations
 
-Before contributing, explore the app and try each area:
+MEMORA is a prototype maintained by a student developer, so please keep contributions focused and easy to review. These principles apply to every change:
 
-- **Overview**: next step, statistics, upcoming reviews, recommendations
-- **My Library**: your study sets
-- **Smart Reviewer**: the generated reviewer, terms, and checklist
-- **Flashcards**: 3D flip cards and recall rating
-- **TestForge**: practice examinations
-- **MemoryLoop**: spaced-repetition review
-- **Mistake Notebook**: collected wrong answers
-- **Progress**: analytics and exam history
-- **Ask MEMORA**: the study companion
-- **Settings**: profile, goal, theme, data
+- **Be honest.** No fake data, invented statistics, or decorative numbers. Every figure shown to a learner must come from their real activity.
+- **Don't overclaim.** Only document or advertise features you have tested. Keep completed work and planned work clearly separate.
+- **Protect secrets and privacy.** Never commit API keys, `.env` files, or real study documents.
+- **Preserve what works.** Avoid large rewrites and unnecessary new dependencies. If a change needs a new dependency, explain why in the pull request.
+- **Keep it accessible.** Interactive elements must work with a keyboard, and animations must respect reduced-motion settings.
 
-Contributions should support MEMORA's goal: helping students **understand, practice, and remember** more effectively.
+For anything larger than a small fix, please open an issue first so we can agree on the approach.
 
----
+## 2. Prerequisites
 
-# 2. Development Requirements
+- Node.js 18 or newer (20 recommended) and npm
+- Git
+- A Google Gemini API key, only if you need to test AI generation ([get one](https://aistudio.google.com/app/apikey)). Everything else, including the full test suite, runs without a key.
+- Python 3 with Pillow and numpy, only if you want to regenerate the animated headers.
 
-- **Node.js 18+** (20+ recommended) and npm
-- **Git**
-- A code editor such as Visual Studio Code
-- A modern web browser
-- A **Google Gemini API key** if you need to test AI generation
-
-Helpful background: TypeScript, React, Vite, Express, and responsive web design.
-
----
-
-# 3. Setting Up the Project
-
-## Step 1: Fork and clone
-
-Fork the repository to your GitHub account, then:
+## 3. Local development setup
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/Memora.git
-cd Memora
-```
-
-Replace `YOUR-USERNAME` with your GitHub username.
-
-## Step 2: Install dependencies
-
-```bash
+git clone https://github.com/<your-username>/Memora.git
+cd Memora/MEMORA
 npm install
+cp .env.example .env     # add GEMINI_API_KEY if you want to test AI features
+npm run dev              # web app on :5173, API on :8787
 ```
 
-## Step 3: Configure environment variables
+Check that the API is up at http://localhost:8787/api/health. See the [README](README.md#getting-started) for all environment variables and scripts.
 
-```bash
-cp .env.example .env
-```
-
-Add your key to `.env` if you want to test AI features:
-
-```env
-GEMINI_API_KEY=your_key_here
-```
-
-> The interface runs without a key. Only AI generation and Ask MEMORA need it.
-
-## Step 4: Start the app
-
-```bash
-npm run dev
-```
-
-- Web app: http://localhost:5173
-- API: http://localhost:8787
-- Health check: http://localhost:8787/api/health
-
-## Step 5: Create a branch
-
-```bash
-git checkout -b feature/your-feature-name   # new feature
-git checkout -b fix/your-bug-name           # bug fix
-git checkout -b ui/your-improvement-name    # interface or motion
-git checkout -b docs/your-change-name       # documentation
-```
-
-Use a clear branch name that describes the purpose of your changes.
-
----
-
-# 4. Project Principles
-
-These principles keep MEMORA trustworthy. Please follow them.
-
-1. **Never fake data.** Statistics, streaks, and activity must come from the user's real activity. Do not add sample users, placeholder numbers, or mock results.
-2. **Never pretend a feature works.** If something is incomplete, keep its honest behavior and improve its interface. Do not add buttons that look interactive but do nothing.
-3. **Preserve working functionality.** Do not remove or break scoring, scheduling, document extraction, AI generation, or persistence to simplify a change.
-4. **Keep secrets on the server.** The Gemini key is server-only. Never prefix it with `VITE_` and never send it to the browser.
-5. **Be honest about AI.** Generated content can be wrong. Keep wording that encourages users to verify important information.
-6. **Respect the user's data.** Study material and results are stored in the user's browser. Do not add tracking or external transmission of study content beyond the existing AI request.
-
----
-
-# 5. How the Code Is Organized
+## 4. Repository structure
 
 ```text
-src/
-├── App.tsx            # ALL application state and handlers; renders the pages
-├── styles.css         # Design tokens (CSS variables) and component styles
-├── types.ts           # Shared types
-├── components/
-│   ├── ui.tsx         # Stat, ProgressBar, Ring, Modal, Toasts, EmptyState...
-│   ├── Shell.tsx      # Sidebar, Topbar, BottomNav
-│   ├── Modals.tsx     # Create study set, Pro preview, Add card
-│   ├── charts.tsx     # Recharts wrappers
-│   └── SetCard.tsx
-├── pages/             # One presentational file per feature
-├── lib/
-│   ├── motion.ts      # Shared easing and animation variants
-│   ├── srs.ts         # SM-2-inspired scheduler (unit tested)
-│   ├── format.ts      # Formatting helpers
-│   └── storage.ts     # localStorage persistence
-└── services/          # Document extraction and AI requests
-server/index.ts        # Express API that proxies Gemini
+Memora/
+├── MEMORA/
+│   ├── src/
+│   │   ├── App.tsx         # State, handlers, page routing
+│   │   ├── components/     # UI primitives, shell, modals, charts
+│   │   ├── pages/          # One file per screen
+│   │   ├── lib/            # SM-2 scheduler, progress/streak, source checks, storage, motion
+│   │   └── services/       # Document extraction and AI requests (browser side)
+│   ├── server/             # Express API: index.ts, gemini.ts (client), validate.ts (AI output checks)
+│   ├── tests/              # Vitest unit tests
+│   └── database/           # Optional Supabase schema (not wired in)
+├── assets/headers/         # Animated banners and generate_headers.py
+├── images/                 # README screenshots
+└── .github/                # CI, issue and PR templates
 ```
 
-**Rule of thumb:** state and logic belong in `App.tsx` (or `lib/`). Pages in `src/pages/` should mostly *render* what they are given.
+Put logic that can be tested without a browser in `src/lib` or `server/` so it can be unit tested.
 
----
+## 5. Branch naming
 
-# 6. Types of Contributions
+Branch from `main` using a short, lowercase, hyphenated name with a type prefix:
 
-## 🐛 Bug Fixes
-- Broken buttons, navigation, or keyboard shortcuts
-- Incorrect scoring, scheduling, or statistics
-- Document extraction problems (PDF, DOCX, PPTX, TXT)
-- Layout issues on mobile, tablet, or desktop
-- Console errors or TypeScript errors
+| Prefix | Use for | Example |
+|---|---|---|
+| `feat/` | New functionality | `feat/due-only-review` |
+| `fix/` | Bug fixes | `fix/pdf-password-error` |
+| `docs/` | Documentation | `docs/deployment-notes` |
+| `test/` | Tests only | `test/quiz-validation` |
+| `refactor/` | Behavior-preserving cleanup | `refactor/extract-progress` |
+| `chore/` | Tooling, CI, dependencies | `chore/update-vite` |
 
-## ✨ Feature Improvements
-- Automatic **study streak** tracking
-- Reviewing **only due cards** in MemoryLoop
-- A daily goal that resets each day
-- Timed exam mode
-- Import and export of study sets
-- Cloud sync using the optional Supabase schema
+## 6. Commit messages
 
-## 🎨 Interface and Motion
-- Typography, spacing, and visual hierarchy
-- Loading, empty, and error states
-- Purposeful animations and micro-interactions
-- Accessibility improvements
+Use the [Conventional Commits](https://www.conventionalcommits.org/) style:
 
-## 📚 Documentation
-- Clearer setup instructions
-- Updated screenshots in `images/`
-- Accurate descriptions of limitations
+```text
+<type>(<optional scope>): <short imperative summary>
 
----
+<optional body explaining what and why>
+```
 
-# 7. Contribution Guidelines
+Types: `feat`, `fix`, `docs`, `test`, `refactor`, `style`, `chore`. Examples: `fix(extract): reject password-protected PDFs with a clear message`, `test(validate): cover duplicate question removal`. Keep each commit to one logical change.
 
-1. Keep contributions relevant to MEMORA.
-2. Keep pull requests focused on one purpose.
-3. Reuse existing components before creating new ones.
-4. Avoid new dependencies. If one is truly needed, explain why in the pull request.
-5. Test your changes before submitting.
-6. Update documentation when behavior changes.
-7. Do not commit generated files, `node_modules`, `dist`, or `.env`.
-8. **Never commit API keys or other secrets.**
-9. Do not change the saved-data shape in a way that breaks existing browsers' saved workspaces without a migration.
-10. Keep user-facing text clear, friendly, and honest.
+## 7. Coding standards
 
----
+- **TypeScript:** the project builds with `strict` mode. Avoid `any` in new code; validate data from the AI or from storage before using it.
+- **React:** function components and hooks; keep page components in `src/pages` and shared pieces in `src/components`.
+- **Styling:** use the existing CSS variables in `src/styles.css`; no UI framework is used. Keep dark and light themes working.
+- **Motion:** use the shared variants in `src/lib/motion.ts` and respect reduced motion.
+- **Accessibility:** semantic elements, labels for inputs, visible focus states, and keyboard support for dialogs and controls.
+- **Server:** validate every request body with Zod, return clear JSON errors, and never log or return secrets. AI output must pass through `server/validate.ts` before it reaches the client.
+- **Errors:** show learners a useful message; do not swallow errors silently.
+- **Formatting:** match the surrounding code. No formatter or linter is configured yet; adding one is a welcome contribution.
 
-# 8. Coding Standards
+## 8. Testing requirements
 
-## TypeScript and React
-- Keep TypeScript **strict**. Avoid `any` where a real type is practical.
-- Put shared types in `src/types.ts`.
-- Keep components focused and readable.
-- Avoid unnecessary re-renders. Prefer deriving values over duplicating state.
-- Use semantic HTML (`button` for actions, `label` for inputs, headings in order).
-- Clean up timers and event listeners in effects.
-
-## Server
-- Validate request bodies with **Zod**.
-- Return clear error messages and correct status codes.
-- Never log or return the API key.
-
-## Scheduling logic
-- Spaced-repetition math lives in `src/lib/srs.ts`. Keep it free of React and the DOM.
-- Any change to scheduling must come with a test in `tests/sm2.test.ts`.
-
-## CSS
-- Use the design tokens in `src/styles.css` (`--accent`, `--panel`, `--line`, and so on) rather than hard-coded colors.
-- Both dark and light themes must remain usable.
-- Avoid inline styles for layout that must respond to screen size.
-
----
-
-# 9. UI, Motion, and Accessibility Guidelines
-
-MEMORA aims for a refined, minimal, premium feel in the spirit of Linear, Notion, and Raycast.
-
-## Design
-- Keep the charcoal and violet/indigo palette. Use gradients sparingly.
-- Keep spacing, corner radii, and type sizes consistent.
-- Avoid heavy glassmorphism, oversized glows, and decorative clutter.
-
-## Motion
-- Import timing and variants from `src/lib/motion.ts` instead of inventing new curves.
-- Animate **transform and opacity** where possible, because they are GPU-friendly.
-- Every animation should have a purpose. Avoid long, bouncy, or looping effects.
-- **Respect reduced motion.** The app wraps framer-motion in `MotionConfig reducedMotion="user"` and `styles.css` has a fallback. New CSS animations must also be covered by the reduced-motion rule.
-
-## Accessibility
-- Every interactive element must work with the keyboard and show a visible focus state.
-- Give icon-only buttons an `aria-label`.
-- Use `role="dialog"` and the shared `Modal` component for dialogs (Escape closes, Tab stays inside).
-- Do not rely on color alone to convey state.
-- Maintain readable contrast in both themes.
-- Provide a text alternative for charts (`role="img"` with an `aria-label`).
-- Provide loading, empty, and error states for every data view.
-
-## Responsive design
-- Test at phone, tablet, laptop, and desktop widths.
-- No horizontal overflow, overlapping elements, or cropped charts.
-- On small screens, the bottom navigation must remain usable.
-
----
-
-# 10. Testing Your Changes
-
-Run these before opening a pull request:
+From the `MEMORA` folder:
 
 ```bash
-npm test         # unit tests
-npm run build    # type-check and production build
+npm test          # all unit tests must pass
+npm run build     # type-check and production build must succeed
 ```
 
-Then test manually:
+- Add or update tests for any change to scheduling, progress, validation, extraction helpers, or the AI client.
+- Do not delete or weaken existing tests to make a change pass.
+- Test AI-dependent behavior by injecting a fake `fetch` (see `tests/gemini.test.ts`); do not call the live API in tests.
+- For interface changes, check the affected screens manually at desktop and mobile widths, in both themes, and with the keyboard. Describe what you checked in the pull request. There are no automated browser tests yet.
 
-- [ ] Create a study set from pasted text (and from a file if you changed extraction).
-- [ ] Flip and rate flashcards, using both mouse and keyboard.
-- [ ] Complete a TestForge exam and review the results.
-- [ ] Confirm mistakes appear in the Mistake Notebook, and that converting one does not create duplicates.
-- [ ] Reload the page and confirm your data persisted.
-- [ ] Toggle the light and dark themes.
-- [ ] Open the app at a phone width and check navigation.
-- [ ] Enable "reduce motion" in your operating system and confirm animations calm down.
-- [ ] Check the browser console for errors.
+## 9. Pull request workflow
 
-If you change behavior, add or update a test where practical.
+1. Fork the repository and create a branch from `main`.
+2. Make your change, with tests and documentation updates where relevant. Update `CHANGELOG.md` under **Unreleased**.
+3. Run `npm test` and `npm run build`.
+4. Push your branch and open a pull request using the template. Link the related issue and explain what changed and why. Include screenshots for visible changes.
+5. CI must pass. Address review comments with new commits; maintainers may squash on merge.
 
----
+Small, focused pull requests are reviewed faster than large ones.
 
-# 11. Reporting Bugs
+## 10. Bug reports and feature suggestions
 
-Open an issue on GitHub:
+Open a [GitHub issue](https://github.com/rheillunio2-byte/Memora/issues) using the bug report or feature request template.
 
-**Repository Issues:** https://github.com/rheillunio2-byte/Memora/issues
+For bugs include the steps to reproduce, expected and actual behavior, your browser, OS and Node version, and the file type involved if it is a document problem. Remove any private document content from screenshots and logs. For features, describe the problem it solves for learners before the proposed solution.
 
-A useful bug report includes:
+## 11. Security
 
-**Title:** A short description of the problem.
+- **Never** include API keys or private study material in issues, pull requests, or screenshots.
+- To report a vulnerability, please **do not open a public issue**. Use GitHub's private vulnerability reporting on the repository's **Security** tab if it is enabled, or contact the maintainer through the contact details on the [maintainer's GitHub profile](https://github.com/rheillunio2-byte).
+- Known limitation: the API currently has no authentication or rate limiting (see the README). Improvements here are welcome.
 
-**Description:** What happened and what you expected.
+## 12. Code of conduct
 
-**Steps to Reproduce:** Numbered steps.
-
-**Environment:** Operating system, browser and version, and Node.js version.
-
-**Screenshots or logs:** Browser console output or error messages, when helpful.
-
-> 🔒 **Security issues:** please do not post vulnerabilities publicly. See [Security](#15-security).
+Be respectful, patient, and constructive. Assume good intent, give specific and kind feedback, and welcome newcomers and learners of every background. Harassment, discrimination, or personal attacks are not acceptable, and maintainers may remove comments or contributions that violate this and restrict participation. The repository does not yet include a separate code of conduct file; adopting the [Contributor Covenant](https://www.contributor-covenant.org/) is a welcome contribution.
 
 ---
 
-# 12. Suggesting Features
-
-Before suggesting a feature:
-
-1. Check whether a similar issue already exists.
-2. Explain the problem it solves for learners.
-3. Describe how it should work.
-4. Explain how it fits the project principles above.
-
----
-
-# 13. Submitting Changes
-
-```bash
-git status
-git add <the files that belong to your change>
-git commit -m "Fix duplicate flashcards from the mistake notebook"
-git push origin fix/duplicate-mistake-cards
-```
-
-Example commit messages:
-
-```bash
-git commit -m "Add due-only review mode to MemoryLoop"
-git commit -m "Improve flashcard flip animation timing"
-git commit -m "Fix streak not updating after study"
-git commit -m "Improve mobile layout of TestForge"
-git commit -m "Update README screenshots"
-```
-
-Then open a pull request against the `main` branch of the original repository.
-
----
-
-# 14. Pull Request Checklist
-
-- [ ] The change addresses the intended issue or feature.
-- [ ] `npm test` and `npm run build` pass.
-- [ ] Existing functionality still works.
-- [ ] No fake data or non-functional controls were added.
-- [ ] No secrets, `.env` files, or generated files are included.
-- [ ] No new dependencies, or the reason for each is explained.
-- [ ] Animations use shared variants and respect reduced motion.
-- [ ] Interactive elements are keyboard accessible.
-- [ ] Loading, empty, and error states are handled.
-- [ ] Layouts work on mobile, tablet, and desktop in both themes.
-- [ ] Documentation is updated where needed.
-- [ ] Screenshots are attached for visual changes.
-
-## Pull Request Description
-
-**Summary:** What changed?
-
-**Purpose:** Why was it needed?
-
-**Implementation:** How did you do it?
-
-**Testing:** What did you run and check?
-
-**Screenshots:** Before and after, for visual changes.
-
----
-
-# 15. Security
-
-- Report vulnerabilities **privately** to the maintainer, for example through a private GitHub security advisory or by contacting [@rheillunio2-byte](https://github.com/rheillunio2-byte), rather than in a public issue.
-- Never commit `.env` or any API key.
-- Never expose server secrets to the client. Only variables prefixed with `VITE_` are exposed by Vite, so never use that prefix for secrets.
-- Treat generated AI content as untrusted text. Render it as text, never as raw HTML.
-
----
-
-# 16. Code of Conduct
-
-- Be respectful and constructive.
-- Welcome contributors of every experience level.
-- Give feedback that is specific and kind.
-- Avoid personal attacks and inappropriate language.
-- Focus discussion on improving the project.
-- Be open to feedback and revisions.
-
----
-
-# 17. License
-
-By contributing, you agree that your contributions will be licensed under the project's **MIT License**.
-
-See the [LICENSE](https://github.com/rheillunio2-byte/Memora?tab=MIT-1-ov-file) for details.
-
----
-
-# 🌌 Thank You for Contributing!
-
-Every bug fix, feature, design refinement, and documentation update helps students learn more effectively.
-
----
-
-<div align="center">
-
-**MEMORA: Learn smarter. Remember longer.**
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:58D6DF,50:6D63E8,100:0B0C10&height=110&section=footer&animation=twinkling" width="100%" alt="footer"/>
-
-</div>
+By contributing, you agree that your contributions will be licensed under the project's [MIT License](LICENSE).
